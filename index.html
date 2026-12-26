@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090f16">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oraton">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Play Oraton, a real-time strategy game on a living globe. Host a room and invite friends on phones or computers.">
 <title>Oraton</title>
@@ -22,6 +23,15 @@ p{color:#acbcc1;max-width:34em;line-height:1.45;margin:.75rem auto}
 .track{height:4px;width:min(65vw,310px);background:#23363f;border-radius:6px;overflow:hidden}
 #fill{height:100%;background:#ffb668;transition:width .22s;width:1%}
 button{font:inherit;font-weight:bold;color:#090f16;background:#ffb668;border:0;padding:14px 28px;border-radius:8px}
+#screen{position:absolute;left:4px;top:22%;width:44px;height:44px;display:grid;place-items:center;padding:0;color:white;background:transparent;cursor:pointer;touch-action:manipulation}
+#screen svg{width:34px;height:34px;border-radius:9px;padding:7px;background:#091117c9;border:1px solid #c9eef752;pointer-events:none}
+#screen:focus-visible{outline:2px solid #ffb668}
+#screen[hidden],#screen .shrink,#screen[aria-pressed=true] .expand{display:none}
+#screen[aria-pressed=true] .shrink{display:block}
+#install{background:#111d27;color:#f1f4ee;border:1px solid #395262;border-radius:14px;padding:20px;width:min(370px,92vw);max-height:90dvh;text-align:center}
+#install::backdrop{background:#0009}
+#install p{font-size:15px}
+#install button{padding:10px 24px;cursor:pointer}
 [hidden],#turn{display:none}
 @media(orientation:portrait) and (pointer:coarse){#turn{display:flex}#turn b{font-size:22px;margin-top:1rem}}
 </style>
@@ -29,12 +39,49 @@ button{font:inherit;font-weight:bold;color:#090f16;background:#ffb668;border:0;p
 <body>
 <main>
 <canvas id="game" tabindex="0" aria-label="Oraton world strategy game"></canvas>
+<button type="button" id="screen" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+<path class="shrink" d="M3 9H9V3 M15 3V9H21 M21 15H15V21 M9 21V15H3"/>
+</svg></button>
+<dialog id="install" aria-labelledby="screenTitle"><strong id="screenTitle">Play Oraton fullscreen</strong>
+<p id="instructions">Open Oraton in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add. Launch Oraton from your Home Screen and turn your phone sideways.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
 <section id="boot"><img src="globe.png" alt=""><h1>ORATON</h1><div class="track"><div id="fill"></div></div><p id="status" role="status">Loading the world…</p><button hidden id="retry" onclick="location.reload()">Try again</button></section>
 <section id="turn"><img src="globe.png" alt=""><b>Turn your phone sideways</b><p>Oraton plays in landscape.<br>Unlock screen rotation to begin.</p></section>
 </main>
-<script src='parts.js?v=30b1462156b1'></script><script src='relay.js'></script><script src='Build/Browser.loader.js?v=30b1462156b1'></script>
+<script src='parts.js?v=77029e6c476f'></script><script src='relay.js'></script><script src='Build/Browser.loader.js?v=77029e6c476f'></script>
 <script>
 const canvas=document.querySelector('canvas'),note=document.querySelector('#status');
+const toggle=document.querySelector('#screen'),guide=document.querySelector('#install');
+const page=document.documentElement;
+function expanded(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function syncScreen(){
+ const label=expanded()?'Exit fullscreen':'Enter fullscreen';
+ toggle.title=label;
+ toggle.setAttribute('aria-label',label);
+ toggle.setAttribute('aria-pressed',String(expanded()));
+ toggle.hidden=!expanded()&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+}
+function showGuide(){
+ if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
+   document.querySelector('#instructions').textContent='This browser can’t enter fullscreen here. Open the game in its own browser tab or install it from the browser menu.';
+ guide.showModal();
+}
+toggle.addEventListener('click',async()=>{
+ try{
+   if(expanded())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+   else {
+     const enter=page.requestFullscreen||page.webkitRequestFullscreen;
+     if(!enter||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return showGuide();
+     await enter.call(page);
+   }
+   canvas.focus({preventScroll:true});
+ }catch{showGuide()}
+});
+guide.addEventListener('close',()=>canvas.focus({preventScroll:true}));
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncScreen);
+syncScreen();
 function failed(message){
  document.querySelector('#boot').hidden=false;
  document.querySelector('.track').hidden=true;
@@ -46,7 +93,7 @@ async function play(){
  try{
  const mobile=matchMedia('(pointer:coarse)').matches;
  const config={
- dataUrl:'Build/Browser.data.unityweb?v=30b1462156b1',frameworkUrl:'Build/Browser.framework.js.unityweb?v=30b1462156b1',codeUrl:'Build/Browser.wasm.unityweb?v=30b1462156b1',
+ dataUrl:'Build/Browser.data.unityweb?v=77029e6c476f',frameworkUrl:'Build/Browser.framework.js.unityweb?v=77029e6c476f',codeUrl:'Build/Browser.wasm.unityweb?v=77029e6c476f',
  streamingAssetsUrl:'StreamingAssets',companyName:'Oraton',productName:'Oraton',productVersion:'1.0.0',
  devicePixelRatio:Math.min(devicePixelRatio||1,mobile?1.5:1.25),
  showBanner:(msg,type)=>{if(type==='error')failed(msg);else console.warn(msg)}
