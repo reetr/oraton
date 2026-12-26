@@ -50,7 +50,7 @@ button{font:inherit;font-weight:bold;color:#090f16;background:#ffb668;border:0;p
 <section id="boot"><img src="globe.png" alt=""><h1>ORATON</h1><div class="track"><div id="fill"></div></div><p id="status" role="status">Loading the world…</p><button hidden id="retry" onclick="location.reload()">Try again</button></section>
 <section id="turn"><img src="globe.png" alt=""><b>Turn your phone sideways</b><p>Oraton plays in landscape.<br>Unlock screen rotation to begin.</p></section>
 </main>
-<script src='parts.js?v=6c1d666064d9'></script><script src='relay.js'></script><script src='Build/Browser.loader.js?v=6c1d666064d9'></script>
+<script src='parts.js?v=8d9a771defec'></script><script src='relay.js'></script><script src='Build/Browser.loader.js?v=8d9a771defec'></script>
 <script>
 const canvas=document.querySelector('canvas'),note=document.querySelector('#status');
 const toggle=document.querySelector('#screen'),guide=document.querySelector('#install');
@@ -93,7 +93,7 @@ async function play(){
  try{
  const mobile=matchMedia('(pointer:coarse)').matches;
  const config={
- dataUrl:'Build/Browser.data.unityweb?v=6c1d666064d9',frameworkUrl:'Build/Browser.framework.js.unityweb?v=6c1d666064d9',codeUrl:'Build/Browser.wasm.unityweb?v=6c1d666064d9',
+ dataUrl:'Build/Browser.data.unityweb?v=8d9a771defec',frameworkUrl:'Build/Browser.framework.js.unityweb?v=8d9a771defec',codeUrl:'Build/Browser.wasm.unityweb?v=8d9a771defec',
  streamingAssetsUrl:'StreamingAssets',companyName:'Oraton',productName:'Oraton',productVersion:'1.0.0',
  devicePixelRatio:Math.min(devicePixelRatio||1,mobile?1.5:1.25),
  showBanner:(msg,type)=>{if(type==='error')failed(msg);else console.warn(msg)}
